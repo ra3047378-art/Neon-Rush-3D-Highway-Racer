@@ -1723,6 +1723,7 @@ export class RacingGame {
     const entry = {
       score: finalScore,
       dist: Math.floor(this.distance),
+      name: localStorage.getItem("neonrush.name") || "",
       date: new Date().toISOString().slice(0, 10),
     };
     const prevBest = bestScore();

@@ -1,3 +1,4 @@
+import { packTick } from "./pack.js";
 // first-run tutorial, daily reward and background music (synthesised, no audio files)
 const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -97,6 +98,7 @@ function daily(game) {
 }
 
 export function lobbyTick(game) {
+  packTick(game);
   if (!slider) {
     slider = document.createElement("label");
     slider.id = "music-bar";

@@ -213,7 +213,7 @@ export default function App() {
           <span className="rank">{i + 1}</span>
           <span className="sc">{fmt(r.score)}</span>
           <span className="dt">{fmtDist(r.dist)}</span>
-          <span className="dt">{r.date}</span>
+          <span className="dt">{(r as any).name || r.date}</span>
         </div>
       ))}
     </div>
