@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS = {
   touchSide: "normal", // "normal" | "swap" (left-handed layout)
   tilt: false, // gyroscope steering opt-in
   wheelSize: 1, // cockpit steering-wheel scale
-  steerSens: 1, // 0.4 (gentle) .. 1.8 (quick)
+  steerSens: 1, // 0.4 (gentle) .. 3 (quick)
 };
 
 export function loadSettings() {
@@ -1253,7 +1253,8 @@ export class RacingGame {
     if (keyed !== 0) steer = keyed;
     else if (Math.abs(this.wheelAxis) > 0.002) steer = clamp(this.wheelAxis, -1, 1);
     else steer = clamp(this.tiltAxis, -1, 1);
-    const rate = steer === 0 ? 11 : 8; // the front wheels react first
+    const quick = Math.max(1, Number(this.settings.steerSens) || 1); // slider badhane par turant jawab
+    const rate = (steer === 0 ? 11 : 8) * quick; // the front wheels react first
     this.steerInput += (steer - this.steerInput) * (1 - Math.exp(-rate * dt));
     steer = this.steerInput;
     const gripLoss = wet * 0.22 + (hand ? 0.2 : 0);
@@ -1261,12 +1262,12 @@ export class RacingGame {
     // manual cornering: on a bend the car runs wide unless the driver steers into it
     const curvePush = this.state === "playing" ? clamp(bend.value * this.speed * CURVE_PUSH, -11, 11) : 0;
     // then the nose swings toward where the wheels point, and only then the car moves across
-    const sens = clamp(Number(this.settings.steerSens) || 1, 0.4, 1.8); // player’s own setting
+    const sens = clamp(Number(this.settings.steerSens) || 1, 0.4, 3); // player’s own setting
     this.heading = (this.heading || 0) + (steer - (this.heading || 0)) * (1 - Math.exp(-4.5 * sens * dt));
     const rolling = clamp(this.speed / 45, 0.35, 1);
     const target = this.heading * agility * sens * rolling * (hand ? 1.15 : 1) - curvePush * Math.min(1, sens);
     // slower weight transfer on a wet road / with the handbrake up = real slide
-    const k = 1 - Math.exp(-(6.5 - gripLoss * 4) * dt);
+    const k = 1 - Math.exp(-(6.5 - gripLoss * 4) * quick * dt);
     this.vx += (target - this.vx) * k;
     this.playerX += this.vx * dt;
     this.slip = hand || (wet > 0.3 && Math.abs(this.vx) > 12 && this.speed > 80);

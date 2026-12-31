@@ -419,6 +419,12 @@ export default function App() {
               </button>
             </div>
             <div className="seg-group">
+              <div className="seg-label">LEFT-RIGHT SPEED {Math.round((Number(settings.steerSens) || 1) * 100)}%</div>
+              <input type="range" min={0.4} max={3} step={0.1} value={Number(settings.steerSens) || 1}
+                onChange={(e) => setOpt("steerSens", Number(e.target.value))}
+                aria-label="Left right speed" style={{ width: 240 }} />
+            </div>
+            <div className="seg-group">
               <div className="seg-label">CAMERA</div>
               <div className="seg">
                 {CAMS.map((c) => (
@@ -526,7 +532,7 @@ export default function App() {
                 </div>
                 <div className="cp-row">
                   <span className="cp-k">STEERING {Math.round((Number(settings.steerSens) || 1) * 100)}%</span>
-                  <input type="range" min={0.4} max={1.8} step={0.1} value={Number(settings.steerSens) || 1}
+                  <input type="range" min={0.4} max={3} step={0.1} value={Number(settings.steerSens) || 1}
                     onChange={(e) => setOpt("steerSens", Number(e.target.value))}
                     aria-label="Steering sensitivity" style={{ flex: 1, minWidth: 140, maxWidth: 240 }} />
                 </div>
@@ -687,7 +693,7 @@ export default function App() {
                 </div>
                 <div className="cp-row">
                   <span className="cp-k">STEERING {Math.round((Number(settings.steerSens) || 1) * 100)}%</span>
-                  <input type="range" min={0.4} max={1.8} step={0.1} value={Number(settings.steerSens) || 1}
+                  <input type="range" min={0.4} max={3} step={0.1} value={Number(settings.steerSens) || 1}
                     onChange={(e) => setOpt("steerSens", Number(e.target.value))}
                     aria-label="Steering sensitivity" style={{ flex: 1, minWidth: 140, maxWidth: 240 }} />
                 </div>
