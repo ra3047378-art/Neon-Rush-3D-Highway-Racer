@@ -1265,3 +1265,9 @@ kbd {
 @media (max-width: 760px) {
   .screen.menu { align-items: center; justify-content: flex-start; }
 }
+
+/* controls layout editor */
+.layout-editor { position: absolute; inset: 0; z-index: 60; background: rgba(4, 6, 12, 0.92); touch-action: none; user-select: none; }
+.le-bar { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 70; width: max-content; max-width: 96vw; text-align: center; color: #fff; font-size: 12px; pointer-events: auto; }
+.le-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.le-row .btn { padding: 7px 10px; font-size: 11px; }

@@ -5,6 +5,7 @@ import "./game/style.css";
 import TouchControls from "./components/TouchControls";
 import RotateOverlay from "./components/RotateOverlay";
 import SteeringWheel from "./components/SteeringWheel";
+import LayoutEditor, { loadLayout, layoutCss } from "./components/LayoutEditor";
 // @ts-ignore - plain JS engine modules
 import { RacingGame, loadScores, loadMuted, loadSettings, bestDistance } from "./game/game.js";
 // @ts-ignore
@@ -67,6 +68,8 @@ export default function App() {
   const [canTouch] = useState(() => supportsTouch());
   const [landscape, setLandscape] = useState(() => isLandscape());
   const [showCtrlPanel, setShowCtrlPanel] = useState(false);
+  const [layout, setLayout] = useState(loadLayout);
+  const [editLayout, setEditLayout] = useState(false);
   const [tiltOn, setTiltOn] = useState(false);
   const [tiltState, setTiltState] = useState<string>("prompt");
 
@@ -187,8 +190,9 @@ export default function App() {
   const racing = screen === "playing" || screen === "countdown";
   // The wheel is an INTERIOR control: cockpit view only, never chase/hood.
   // Shown on desktop too, where it mirrors A/D steering for immersion.
-  const chaseWheel = !inCockpit && settings.camera !== "hood" && racing && touch && landscape && showTouchUI;
-  const showWheel = (inCockpit && racing && !(touch && !landscape)) || chaseWheel;
+  const useButtons = (settings as any).steerMode === "button";
+  const chaseWheel = !useButtons && !inCockpit && settings.camera !== "hood" && racing && touch && landscape && showTouchUI;
+  const showWheel = (!useButtons && inCockpit && racing && !(touch && !landscape)) || chaseWheel;
 
   const best = scores.length ? scores[0].score : 0;
   const bestDist = bestDistance();
@@ -220,7 +224,7 @@ export default function App() {
       className={"game-root" + (touch ? " touch" : "") + (showTouchUI ? " tc-on" : "")}
       data-orient={landscape ? "landscape" : "portrait"}
       data-cockpit={showWheel && inCockpit ? "1" : "0"}
-      data-chasewheel={chaseWheel ? (settings.touchSide === "swap" ? "right" : "left") : "0"}
+      data-chasewheel={chaseWheel || (editLayout && !useButtons) ? (settings.touchSide === "swap" ? "right" : "left") : "0"}
       ref={rootRef}
     >
       <canvas className="game-canvas" ref={canvasRef} />
@@ -360,6 +364,20 @@ export default function App() {
       <div className="toasts" ref={toastRef} />
       <div className="countdown" id="countdown" />
 
+      <style>{layoutCss(layout)}</style>
+      {editLayout && screen === "menu" && (
+        <LayoutEditor
+          layout={layout}
+          onChange={setLayout}
+          onClose={() => setEditLayout(false)}
+          mode={useButtons ? "button" : "wheel"}
+          setMode={(m) => setOpt("steerMode", m)}
+          scale={Number(settings.touchScale) || 1}
+          wheelScale={Number(settings.wheelSize) || 1}
+          swap={settings.touchSide === "swap"}
+        />
+      )}
+
       {/* --------------------------- touch controls ------------------------ */}
       {showTouchUI && (
         <>
@@ -369,7 +387,7 @@ export default function App() {
           scale={Number(settings.touchScale) || 1}
           swap={settings.touchSide === "swap"}
           /* in cockpit the wheel replaces the arrow buttons */
-          hideSteer={inCockpit || chaseWheel}
+          hideSteer={!useButtons && (inCockpit || chaseWheel)}
         />
         </>
       )}
@@ -416,6 +434,9 @@ export default function App() {
               </button>
               <button className="btn ghost" onClick={openGarage}>
                 🔧 Garage
+              </button>
+              <button className="btn ghost" onClick={() => setEditLayout(true)}>
+                🎮 Controls
               </button>
             </div>
             <div className="seg-group">
