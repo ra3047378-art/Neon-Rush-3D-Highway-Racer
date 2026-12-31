@@ -1258,3 +1258,10 @@ kbd {
 .game-root[data-chasewheel="right"] .tilt-btn { bottom: calc(clamp(140px, 40vh, 230px) + 20px); }
 .game-root[data-chasewheel="right"] .touch-controls .tc-drive { margin-right: auto; }
 .game-root[data-chasewheel="left"] .touch-controls .tc-drive { margin-left: auto; }
+
+/* phone par menu ka upar wala hissa (title, Start Race) katne se bachane ke liye */
+.screen.menu { align-items: flex-start; }
+.screen.menu > * { margin-top: auto; margin-bottom: auto; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .screen.menu { align-items: center; justify-content: flex-start; }
+}
