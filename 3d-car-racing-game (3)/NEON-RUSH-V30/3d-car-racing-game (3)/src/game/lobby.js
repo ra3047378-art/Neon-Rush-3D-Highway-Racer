@@ -99,6 +99,7 @@ function daily(game) {
 export function lobbyTick(game) {
   if (!slider) {
     slider = document.createElement("label");
+    slider.id = "music-bar";
     slider.style.cssText = "position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:60;display:flex;gap:6px;align-items:center;color:#fff;font:700 12px system-ui;background:#000a;padding:4px 10px;border-radius:20px";
     slider.textContent = "🎵";
     const input = slider.appendChild(document.createElement("input"));

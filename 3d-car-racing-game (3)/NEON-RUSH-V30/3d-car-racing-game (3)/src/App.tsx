@@ -5,7 +5,7 @@ import "./game/style.css";
 import TouchControls from "./components/TouchControls";
 import RotateOverlay from "./components/RotateOverlay";
 import SteeringWheel from "./components/SteeringWheel";
-import LayoutEditor, { loadLayout, layoutCss } from "./components/LayoutEditor";
+import LayoutEditor, { MenuEditor, loadLayout, layoutCss } from "./components/LayoutEditor";
 // @ts-ignore - plain JS engine modules
 import { RacingGame, loadScores, loadMuted, loadSettings, bestDistance } from "./game/game.js";
 // @ts-ignore
@@ -70,6 +70,7 @@ export default function App() {
   const [showCtrlPanel, setShowCtrlPanel] = useState(false);
   const [layout, setLayout] = useState(loadLayout);
   const [editLayout, setEditLayout] = useState(false);
+  const [editMenu, setEditMenu] = useState(false);
   const [tiltOn, setTiltOn] = useState(false);
   const [tiltState, setTiltState] = useState<string>("prompt");
 
@@ -365,6 +366,7 @@ export default function App() {
       <div className="countdown" id="countdown" />
 
       <style>{layoutCss(layout)}</style>
+      {editMenu && screen === "menu" && <MenuEditor layout={layout} onChange={setLayout} onClose={() => setEditMenu(false)} />}
       {editLayout && screen === "menu" && (
         <LayoutEditor
           layout={layout}
@@ -437,6 +439,9 @@ export default function App() {
               </button>
               <button className="btn ghost" onClick={() => setEditLayout(true)}>
                 🎮 Controls
+              </button>
+              <button className="btn ghost" onClick={() => setEditMenu(true)}>
+                ✏️ Menu
               </button>
             </div>
             <div className="seg-group">
