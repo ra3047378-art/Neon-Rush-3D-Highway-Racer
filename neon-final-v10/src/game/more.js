@@ -18,17 +18,59 @@ const el = (tag, parent, text = "", css = "") => {
   e.style.cssText = css;
   return e;
 };
-const B = "border:0;border-radius:14px;padding:8px 12px;font:800 13px system-ui;";
+const B = "border:1px solid #ffffff30;border-radius:16px;padding:11px 18px;font:900 14px system-ui;cursor:pointer;background:linear-gradient(180deg,#334155,#111827);color:#fff;";
 
+let mate = "";
+function start() {
+  panel?.remove();
+  panel = null;
+  [...document.querySelectorAll("button")].find((b) => /start race/i.test(b.textContent))?.click();
+}
+// racing driver: helmet, visor aur suit (SVG)
+function driver(c) {
+  return `<svg viewBox="0 0 120 140" width="96" height="112">
+<defs><radialGradient id="h${c[0]}" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></radialGradient>
+<linearGradient id="v${c[0]}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be7ff"/><stop offset=".4" stop-color="#1b2a4a"/><stop offset="1" stop-color="#02040a"/></linearGradient></defs>
+<path d="M8 140C10 108 30 94 45 90h30c15 4 35 18 37 50z" fill="${c[2]}"/>
+<path d="M45 90l15 22 15-22 8 3-18 47H55L37 93z" fill="${c[1]}"/>
+<path d="M58 112h4v28h-4z" fill="#e5e7eb"/>
+<ellipse cx="60" cy="52" rx="42" ry="45" fill="url(#h${c[0]})"/>
+<path d="M22 47c10-14 66-14 76 0 2 16-6 27-16 29-14 3-30 3-44 0-10-2-18-13-16-29z" fill="url(#v${c[0]})" stroke="#111" stroke-width="3"/>
+<path d="M30 47c10-8 28-9 40-6" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>
+<path d="M52 8h16l-2 30H54z" fill="#fff" opacity=".85"/>
+<path d="M40 84h40l-6 10H46z" fill="#111827"/></svg>`;
+}
+function players() {
+  const row = el("div", panel, "", "display:flex;gap:14px;align-items:center;justify-content:center");
+  const card = (colors, name, note, on) => {
+    const c = el("div", row, "", `width:130px;padding:8px;border-radius:18px;text-align:center;background:linear-gradient(160deg,#1e293b,#0b1020);border:2px solid ${on ? colors[1] : "#334155"};box-shadow:0 0 18px ${on ? colors[1] + "88" : "transparent"}`);
+    c.innerHTML = driver(colors);
+    c.style.opacity = on ? "1" : ".45";
+    el("div", c, name, "font:900 15px system-ui");
+    el("div", c, note, "font:700 11px system-ui;color:" + (on ? "#4ade80" : "#94a3b8"));
+  };
+  card(["a", "#ff3b4e", "#7f0d1c"], get("name", "") || "Aap", "● TAIYAR", true);
+  el("div", row, "VS", "font:italic 900 28px system-ui;color:#ffd23f");
+  card(["b", "#22b8ff", "#0a3a70"], mate || "Dost", conn?.open ? "● AA GAYA" : "Intezaar...", !!conn?.open);
+}
 function link(c) {
   conn = c;
-  c.on("open", () => { status = "✅ Dost jud gaya! Dono Start Race dabayein."; draw(); });
-  c.on("data", (m) => (friend = m));
-  c.on("close", () => { status = "Dost chala gaya."; conn = friend = null; draw(); });
+  c.on("open", () => {
+    status = "✅ Dost aa gaya! PLAY dabayein.";
+    c.send({ hello: 1, name: get("name", "Player") });
+    draw();
+  });
+  c.on("data", (m) => {
+    if (m.hello) { mate = String(m.name || "Dost").slice(0, 12); draw(); }
+    else if (m.go) start();
+    else friend = m;
+  });
+  c.on("close", () => { status = "Dost chala gaya."; conn = friend = null; mate = ""; draw(); });
 }
 function room(code) {
   peer?.destroy();
   conn = friend = null;
+  mate = "";
   const mine = code || String(1000 + Math.floor(Math.random() * 9000));
   peer = new Peer(code ? undefined : "neonrush-" + mine);
   status = "Jud rahe hain...";
@@ -55,19 +97,20 @@ function draw() {
   if (!panel) return;
   panel.textContent = "";
   const row = () => el("div", panel, "", "display:flex;gap:6px;flex-wrap:wrap;justify-content:center");
-  const pick = (r, label, on, fn) => (el("button", r, label, B + (on ? "background:#ff3b4e;color:#fff" : "")).onclick = fn);
-  el("div", panel, `Race kiske saath (${GOAL} m)`);
+  const pick = (r, label, on, fn) => (el("button", r, label, B + (on ? "background:linear-gradient(90deg,#ff2d55,#ff8a2b);box-shadow:0 0 16px #ff4d4d99" : "")).onclick = fn);
+  el("div", panel, `🏁 RACE KISKE SAATH (${GOAL} m)`, "font:italic 900 22px system-ui;color:#19d3ff;text-shadow:0 0 14px #19d3ff");
   const a = row();
   for (const [id, label] of [["none", "Akele"], ["ghost", "👻 Ghost"], ["boss", "😈 Boss"], ["friend", "👥 Dost"]])
     pick(a, label, rival === id, () => { set("rival", (rival = id)); draw(); });
   if (rival === "friend") {
     const f = row();
     pick(f, "Room banao", false, () => room());
-    const code = el("input", f, "", "width:90px;border-radius:10px;border:0;text-align:center");
+    const code = el("input", f, "", "width:110px;border-radius:12px;border:2px solid #38bdf8;background:#fff;color:#000;font:900 16px system-ui;text-align:center");
     code.placeholder = "Code";
     code.inputMode = "numeric";
     pick(f, "Judo", false, () => code.value.trim() && room(code.value.trim()));
-    el("div", panel, status);
+    el("div", panel, status, "color:#ffd23f");
+    players();
   }
   el("div", panel, "Graphics");
   const g = row();
@@ -76,7 +119,9 @@ function draw() {
   const list = el("div", panel, "", "text-align:center");
   const c = row();
   pick(c, "🏆 Leaderboard", false, () => board(list));
-  pick(c, "✔ Ho gaya", false, () => { panel.remove(); panel = null; });
+  pick(c, "✖ Band", false, () => { panel.remove(); panel = null; });
+  const play = el("button", panel, "▶ PLAY", B + "position:sticky;bottom:0;z-index:2;flex-shrink:0;font-size:24px;padding:12px 64px;background:linear-gradient(90deg,#ff2d55,#ff8a2b);box-shadow:0 0 24px #ff4d4daa");
+  play.onclick = () => { if (conn?.open) conn.send({ go: 1 }); start(); };
 }
 function car(color) {
   const group = new THREE.Group();
@@ -91,9 +136,9 @@ function car(color) {
 
 export function moreTick(game) {
   if (!btn) {
-    btn = el("button", document.body, "🏁 Race · Graphics", B + "position:fixed;right:8px;top:48px;z-index:65;background:#19d3ff");
+    btn = el("button", document.body, "🏁 RACE · GRAPHICS", B + "position:fixed;right:10px;top:52px;z-index:65;font-size:17px;padding:14px 22px;background:linear-gradient(90deg,#0ea5e9,#6366f1);box-shadow:0 0 20px #38bdf8aa");
     btn.onclick = () => {
-      panel = el("div", document.body, "", "position:fixed;inset:0;z-index:255;background:#05070ff5;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;overflow:auto;font:700 14px system-ui");
+      panel = el("div", document.body, "", "position:fixed;inset:0;z-index:255;background:radial-gradient(circle at 50% 0,#1b2350,#05070f 70%);color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;overflow:auto;font:700 14px system-ui");
       draw();
     };
     hud = el("div", document.body, "", "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;color:#ffd23f;font:800 14px system-ui;text-shadow:0 1px 4px #000;pointer-events:none");
