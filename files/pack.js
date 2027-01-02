@@ -1,13 +1,13 @@
 // naam, naye map, missions aur power-ups
 import * as THREE from "three";
-import { coastTick } from "./coast.js";
+import { carTick } from "./carlook.js";
 import { CAR_PRESETS } from "./car.js";
 import { ownedCars, priceOf } from "./collection.js";
 import { customTick } from "./custom.js";
 import { moreTick } from "./more.js";
 const get = (k, d) => { try { return localStorage.getItem("neonrush." + k) ?? d; } catch { return d; } };
 const set = (k, v) => { try { localStorage.setItem("neonrush." + k, v); } catch {} };
-const MAPS = { coast: "🌊 Samundar", city: "🏙 Sheher", hills: "⛰ Pahad", desert: "🏜 Registan", night: "🌙 Raat" };
+const MAPS = { city: "🏙 Sheher", hills: "⛰ Pahad", desert: "🏜 Registan", night: "🌙 Raat" };
 const MISSIONS = [
   ["2 km bina takkar chalao", 1000, (g) => g.distance >= 2000 && g.shields >= 3],
   ["10 near miss karo", 1500, (g) => g.nearMisses >= 10],
@@ -15,7 +15,7 @@ const MISSIONS = [
   ["Ek race mein 5 km chalao", 2500, (g) => g.distance >= 5000],
   ["Police se 3000 m tak bacho", 4000, (g) => g.settings.mode === "police" && g.distance >= 3000],
 ];
-let map = get("map", "coast"), level = Number(get("mission", 0)) || 0;
+let map = get("map", "city"), level = Number(get("mission", 0)) || 0;
 let btn, panel, tag, scenery, applied, sand, grass, nextPower = 500;
 
 const el = (type, css, parent = document.body, text = "") => {
@@ -67,7 +67,7 @@ function applyMap(game) {
   sand = sand || new THREE.MeshLambertMaterial({ color: 0xc9a15f });
   w.ground.material = map === "desert" ? sand : grass;
   if (w.buildings) w.buildings.visible = map === "city" || map === "night";
-  if (w.trees) w.trees.visible = map !== "desert" && map !== "coast";
+  if (w.trees) w.trees.visible = map !== "desert";
   if (w.palms) w.palms.visible = map !== "hills";
   scenery?.removeFromParent();
   scenery = map === "hills" || map === "desert" ? buildScenery(map) : null;
@@ -100,7 +100,7 @@ function beep() {
 }
 
 export function packTick(game) {
-  coastTick(game, map === "coast");
+  carTick(game);
   customTick(game);
   moreTick(game);
   if (!horn) {
