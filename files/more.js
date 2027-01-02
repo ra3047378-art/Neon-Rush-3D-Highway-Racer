@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { Peer } from "peerjs";
 import { createCar } from "./car.js";
+import { polish } from "./carlook.js";
 
 // Firebase Realtime Database ka link yahan likhein (aakhir mein / nahi)
 const LEADERBOARD_URL = "https://neon-rush-3c57b-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -31,6 +32,7 @@ function friendCar(game, id, f) {
     cars[id]?.mesh.removeFromParent();
     cars[id] = { key: car + color, mesh: createCar(car, color, true) };
   }
+  polish(cars[id].mesh);
   return cars[id].mesh;
 }
 function finishLine() {
