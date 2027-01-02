@@ -37,6 +37,9 @@ jobs:
       - name: Copy v10 files
         run: cp -r "$GITHUB_WORKSPACE/neon-final-v10/." .
 
+      - name: Copy new files
+        run: cp "$GITHUB_WORKSPACE/files/carlook.js" "$GITHUB_WORKSPACE/files/pack.js" "$GITHUB_WORKSPACE/files/more.js" src/game/
+
       - name: Install dependencies
         run: npm install
 
